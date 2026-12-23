@@ -1,0 +1,13 @@
+bin/
+dist/
+.ffos-dev/
+fnos.host
+.tmp/
+.superpowers/
+build/
+third_party/
+*.opkg
+
+# >>> doc-kit begin >>>
+docs/开发文档/记忆/草稿本.md
+# <<< doc-kit end <<<
