@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>frpc</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-logo" aria-hidden="true">f</span>
+        <div class="brand-text">
+          <h1 data-i18n="ui.appTitle">frpc</h1>
+          <span class="brand-sub" data-i18n="ui.appSubtitle">frpc 客户端配置</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="instanceSwitcher" class="instance-switcher" type="button" title="切换配置">
+          <span class="instance-switcher-label" data-i18n="ui.currentConfig">当前配置</span>
+          <strong id="instanceCurrentName">default</strong>
+          <span id="instanceState" class="status-chip status-offline">加载中...</span>
+          <span class="chevron" aria-hidden="true">▾</span>
+        </button>
+        <button id="newInstanceBtn" class="btn btn-ghost" type="button" data-i18n="ui.newConfig">新建配置</button>
+        <button id="manageInstanceBtn" class="btn btn-ghost" type="button" data-i18n="ui.manageConfig">管理配置</button>
+        <button id="themeToggleBtn" class="btn btn-icon" type="button" data-i18n-title="ui.themeToggle" title="切换主题">☾</button>
+        <button id="langToggleBtn" class="btn btn-ghost" type="button">English</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" type="button" role="tab" data-tab="server" data-i18n="ui.tabServer">服务器</button>
+      <button class="tab" type="button" role="tab" data-tab="proxies" data-i18n="ui.tabAddProxy">添加代理</button>
+      <button class="tab" type="button" role="tab" data-tab="list" data-i18n="ui.tabProxyList">代理列表</button>
+      <button class="tab" type="button" role="tab" data-tab="config" data-i18n="ui.tabConfig">配置文件</button>
+      <button class="tab" type="button" role="tab" data-tab="log" data-i18n="ui.tabLog">日志</button>
+    </nav>
+
+    <main class="content">
+      <!-- 服务器配置 -->
+      <section id="content-server" class="panel active" role="tabpanel">
+        <div class="card">
+          <h2 class="card-title" data-i18n="ui.serverConnection">服务器连接</h2>
+          <div class="form-grid">
+            <label class="field span-2">
+              <span data-i18n="ui.serverAddr">服务器地址</span>
+              <input id="serverAddr" type="text" autocomplete="off" data-i18n-placeholder="ui.serverAddrPlaceholder" placeholder="例如: frp.example.com">
+            </label>
+            <label class="field">
+              <span data-i18n="ui.port">端口</span>
+              <input id="serverPort" type="number" min="1" max="65535" placeholder="7000">
+            </label>
+            <label class="field">
+              <span data-i18n="ui.protocol">协议</span>
+              <select id="protocol">
+                <option value="tcp">TCP</option>
+                <option value="quic">QUIC</option>
+                <option value="kcp">KCP</option>
+                <option value="websocket">WebSocket</option>
+                <option value="wss">WSS (WebSocket Secure)</option>
+              </select>
+            </label>
+            <label class="field span-2">
+              <span data-i18n="ui.authToken">认证令牌 (可选)</span>
+              <div class="input-with-btn">
+                <input id="authToken" type="password" autocomplete="new-password" data-i18n-placeholder="ui.authTokenPlaceholder" placeholder="留空则不使用认证">
+                <button id="toggleTokenBtn" class="btn btn-ghost" type="button" data-i18n="ui.showToken">显示</button>
+              </div>
+            </label>
+            <label class="field span-2">
+              <span data-i18n="ui.stunServer">STUN 服务器 (用于P2P/XTCP穿透，可选)</span>
+              <input id="natHoleStunServer" type="text" autocomplete="off" data-i18n-placeholder="ui.stunServerPlaceholder" placeholder="留空使用默认: stun.easyvoip.com:3478">
+            </label>
+            <div class="field span-2">
+              <label class="checkbox-row">
+                <input id="wireProtocolEnabled" type="checkbox">
+                <span data-i18n="ui.enableWireProtocol">启用线路协议</span>
+              </label>
+              <p class="tip" data-i18n="ui.wireProtocolTip">默认v1旧协议，v2新协议，使用v2请把Frps服务端升级到最新版</p>
+              <select id="wireProtocol" class="select-inline">
+                <option value="v1">v1</option>
+                <option value="v2">v2</option>
+              </select>
+            </div>
+          </div>
+
+          <details class="advanced" open>
+            <summary data-i18n="ui.advancedTransport">高级传输配置</summary>
+            <div class="form-grid">
+              <label class="checkbox-row span-2">
+                <input id="tcpMux" type="checkbox" checked>
+                <span data-i18n="ui.tcpMux">TCP 多路复用 (tcpMux)</span>
+              </label>
+              <label class="field">
+                <span data-i18n="ui.heartbeatInterval">心跳间隔 (秒)</span>
+                <input id="heartbeatInterval" type="number" min="0" placeholder="30">
+              </label>
+              <label class="field">
+                <span data-i18n="ui.heartbeatTimeout">心跳超时 (秒)</span>
+                <input id="heartbeatTimeout" type="number" min="0" placeholder="90">
+              </label>
+              <label class="field">
+                <span data-i18n="ui.tcpMuxKeepaliveInterval">TCP Mux 保活间隔 (秒)</span>
+                <input id="tcpMuxKeepaliveInterval" type="number" min="0" placeholder="30">
+              </label>
+            </div>
+          </details>
+
+          <div class="form-actions">
+            <span id="serverError" class="form-error" role="alert"></span>
+            <button id="saveBasicBtn" class="btn btn-primary" type="button" data-i18n="ui.saveAndRestart">保存并重启</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 添加代理 -->
+      <section id="content-proxies" class="panel" role="tabpanel" hidden>
+        <div class="card">
+          <h2 class="card-title" data-i18n="ui.quickAddProxy">快速添加代理</h2>
+          <div class="proxy-type-grid">
+            <button class="proxy-type-card" type="button" data-proxy-type="tcp">
+              <strong data-i18n="ui.typeTCP">TCP</strong><span data-i18n="ui.typeTCPDesc">端口转发</span>
+            </button>
+            <button class="proxy-type-card" type="button" data-proxy-type="udp">
+              <strong data-i18n="ui.typeUDP">UDP</strong><span data-i18n="ui.typeUDPDesc">端口转发</span>
+            </button>
+            <button class="proxy-type-card" type="button" data-proxy-type="http">
+              <strong data-i18n="ui.typeHTTP">HTTP</strong><span data-i18n="ui.typeHTTPDesc">网页服务</span>
+            </button>
+            <button class="proxy-type-card" type="button" data-proxy-type="https">
+              <strong data-i18n="ui.typeHTTPS">HTTPS</strong><span data-i18n="ui.typeHTTPSDesc">加密网页</span>
+            </button>
+            <button class="proxy-type-card" type="button" data-proxy-type="stcp">
+              <strong data-i18n="ui.typeSTCP">STCP</strong><span data-i18n="ui.typeSTCPDesc">安全隧道</span>
+            </button>
+            <button class="proxy-type-card" type="button" data-proxy-type="xtcp">
+              <strong data-i18n="ui.typeXTCP">XTCP</strong><span data-i18n="ui.typeXTCPDesc">点对点</span>
+            </button>
+          </div>
+        </div>
+        <div class="card">
+          <h2 class="card-title" data-i18n="ui.configuredProxies">已配置代理</h2>
+          <div id="proxyList" class="proxy-card-list"></div>
+          <p id="proxyEmpty" class="empty" data-i18n="ui.noProxy">暂无代理配置，点击上方按钮添加</p>
+        </div>
+      </section>
+
+      <!-- 代理列表 -->
+      <section id="content-list" class="panel" role="tabpanel" hidden>
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title" data-i18n="ui.proxyList">代理列表</h2>
+            <div class="card-actions">
+              <button id="pingAllBtn" class="btn btn-ghost" type="button" data-i18n="ui.pingAll">全部 Ping</button>
+              <button id="refreshListBtn" class="btn btn-ghost" type="button" data-i18n="ui.refresh">刷新</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th data-i18n="ui.proxyType">类型</th>
+                  <th data-i18n="ui.proxyName">名称</th>
+                  <th data-i18n="ui.localPort">本地端口</th>
+                  <th data-i18n="ui.remotePort">远程端口</th>
+                  <th data-i18n="ui.domain">域名</th>
+                  <th data-i18n="ui.latency">延迟</th>
+                  <th data-i18n="ui.actions">操作</th>
+                </tr>
+              </thead>
+              <tbody id="proxyTableBody"></tbody>
+            </table>
+          </div>
+          <p id="proxyTableEmpty" class="empty" data-i18n="ui.noProxyData">暂无代理</p>
+        </div>
+      </section>
+
+      <!-- 配置文件 -->
+      <section id="content-config" class="panel" role="tabpanel" hidden>
+        <div class="card warning-card">
+          <p data-i18n="ui.configEditorWarning1">如需手动修改配置文件，请认真配置，frpc对配置文件依赖很高，不能有任何错误，如配置错误应用会闪退</p>
+          <p data-i18n="ui.configEditorWarning2">如配置错误导致闪退，请到文件管理-侧栏"应用文件"找到 frpc 对应配置文件中修改</p>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title" data-i18n="ui.configPreview">配置文件预览 (高级配置页面)</h2>
+            <button id="fullEditBtn" class="btn btn-primary" type="button" data-i18n="ui.fullEdit">完整编辑</button>
+          </div>
+          <pre id="configPreview" class="code-preview">加载中...</pre>
+        </div>
+      </section>
+
+      <!-- 日志 -->
+      <section id="content-log" class="panel" role="tabpanel" hidden>
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title" data-i18n="ui.runningLog">运行日志 (展示最新500条)</h2>
+            <div class="card-actions">
+              <button id="refreshLogsBtn" class="btn btn-ghost" type="button" data-i18n="ui.refresh">刷新</button>
+              <button id="clearLogsBtn" class="btn btn-danger-ghost" type="button" data-i18n="ui.clear">清空</button>
+            </div>
+          </div>
+          <div class="form-grid log-config-grid">
+            <label class="field">
+              <span data-i18n="ui.logLevel">日志级别</span>
+              <select id="logLevel">
+                <option value="trace">trace</option>
+                <option value="debug">debug</option>
+                <option value="info">info</option>
+                <option value="warn">warn</option>
+                <option value="error">error</option>
+              </select>
+            </label>
+            <label class="field">
+              <span data-i18n="ui.logMaxDays">日志保留天数</span>
+              <input id="logMaxDays" type="number" min="0" placeholder="7">
+            </label>
+            <div class="field field-action">
+              <button id="saveLogConfigBtn" class="btn btn-primary" type="button" data-i18n="ui.saveLogConfig">保存日志配置</button>
+            </div>
+          </div>
+          <pre id="logPreview" class="code-preview log-preview">暂无日志</pre>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 代理添加/编辑弹窗 -->
+  <div id="modal" class="overlay" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="proxyModalTitle">
+      <div class="modal-head">
+        <h3 id="proxyModalTitle"></h3>
+        <button id="proxyModalCloseBtn" class="btn btn-icon" type="button" aria-label="Close">×</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+      <div class="modal-foot">
+        <span id="proxyFormError" class="form-error"></span>
+        <button id="proxyModalCancelBtn" class="btn btn-ghost" type="button" data-i18n="ui.cancel">取消</button>
+        <button id="modalConfirmBtn" class="btn btn-primary" type="button" data-i18n="ui.addAndApply">添加并应用</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 完整配置编辑弹窗 -->
+  <div id="configModal" class="overlay" hidden>
+    <div class="modal-card modal-wide" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 data-i18n="ui.configEditor">完整配置编辑</h3>
+        <button id="rawModalCloseBtn" class="btn btn-icon" type="button" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="tip" data-i18n="ui.configEditorWarning1">如需手动修改配置文件，请认真配置，frpc对配置文件依赖很高，不能有任何错误，如配置错误应用会闪退</p>
+        <textarea id="configEditor" class="config-editor" spellcheck="false"></textarea>
+        <p id="rawError" class="form-error" role="alert"></p>
+      </div>
+      <div class="modal-foot">
+        <button id="rawCancelBtn" class="btn btn-ghost" type="button" data-i18n="ui.cancel">取消</button>
+        <button id="saveRawBtn" class="btn btn-primary" type="button" data-i18n="ui.saveAndRestartRaw">保存并重启</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 通用确认框 -->
+  <div id="confirmOverlay" class="overlay" hidden>
+    <div class="modal-card modal-small" role="alertdialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 id="confirmTitle" data-i18n="ui.confirmTitle">请确认</h3>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage"></p>
+      </div>
+      <div class="modal-foot">
+        <button id="confirmCancelBtn" class="btn btn-ghost" type="button" data-i18n="ui.cancel">取消</button>
+        <button id="confirmOkBtn" class="btn btn-danger" type="button" data-i18n="ui.confirm">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 新建实例 -->
+  <div id="instanceModalOverlay" class="overlay" hidden>
+    <div class="modal-card modal-small" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 data-i18n="ui.newConfigTitle">新建配置</h3>
+        <button id="newInstanceCloseBtn" class="btn btn-icon" type="button" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="tip" data-i18n="ui.newConfigHint">请输入配置名称，仅支持英文、数字、中划线和下划线。创建后会在第一次保存时生成独立配置文件。</p>
+        <label class="field">
+          <span data-i18n="ui.configName">配置名称</span>
+          <input id="newInstanceId" type="text" autocomplete="off" data-i18n-placeholder="ui.configNamePlaceholder" placeholder="例如: office-a">
+        </label>
+        <label class="field">
+          <span data-i18n="ui.displayName">显示名称</span>
+          <input id="newInstanceName" type="text" autocomplete="off" data-i18n-placeholder="ui.displayNamePlaceholder" placeholder="例如: 办公室代理">
+        </label>
+        <p id="instanceModalError" class="form-error" role="alert"></p>
+      </div>
+      <div class="modal-foot">
+        <button id="newInstanceCancelBtn" class="btn btn-ghost" type="button" data-i18n="ui.cancel">取消</button>
+        <button id="createInstanceBtn" class="btn btn-primary" type="button" data-i18n="ui.create">创建</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 重命名实例 -->
+  <div id="renameInstanceModalOverlay" class="overlay" hidden>
+    <div class="modal-card modal-small" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 data-i18n="ui.renameConfigTitle">重命名配置</h3>
+        <button id="renameInstanceCloseBtn" class="btn btn-icon" type="button" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="tip" data-i18n="ui.renameConfigHint1">这里只修改配置显示名称，方便区分用途。</p>
+        <p class="tip" data-i18n="ui.renameConfigHint2">实际配置 ID、目录名称、配置文件路径和日志路径都不会修改。</p>
+        <label class="field">
+          <span data-i18n="ui.displayName">显示名称</span>
+          <input id="renameInstanceName" type="text" autocomplete="off" data-i18n-placeholder="ui.displayNamePlaceholder" placeholder="例如: 办公室代理">
+        </label>
+        <p id="renameInstanceError" class="form-error" role="alert"></p>
+      </div>
+      <div class="modal-foot">
+        <button id="renameInstanceCancelBtn" class="btn btn-ghost" type="button" data-i18n="ui.cancel">取消</button>
+        <button id="renameInstanceBtn" class="btn btn-primary" type="button" data-i18n="ui.rename">重命名</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 切换实例 -->
+  <div id="switchInstanceModalOverlay" class="overlay" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 data-i18n="ui.switchConfig">切换配置</h3>
+        <button id="switchInstanceCloseBtn" class="btn btn-icon" type="button" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="tip" data-i18n="ui.switchConfigHint">选择要查看和编辑的配置。连接状态会随当前配置同步刷新。</p>
+        <div id="switchInstanceList" class="instance-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 管理实例 -->
+  <div id="instanceManageModalOverlay" class="overlay" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 data-i18n="ui.configManagement">配置管理</h3>
+        <button id="manageInstanceCloseBtn" class="btn btn-icon" type="button" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="tip" data-i18n="ui.configManagementHint">管理当前配置的显示名称、启用状态和删除操作。</p>
+        <div id="instanceManageBody" class="manage-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

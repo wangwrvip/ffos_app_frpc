@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "alg": "ed25519",
+  "appId": "com.ffos.frpc",
+  "appName": "frpc",
+  "signature": "4dI68/1k5ys3mlaJHOMV9JTfoXExQhyZCE8/W/wQqT+ROTPUmZdmuO8oRKPS71p6pWLIT6uBC8r6sysVt7lbBA=="
+}

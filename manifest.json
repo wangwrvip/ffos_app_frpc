@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "com.ffos.frpc",
+  "name": "frpc",
+  "version": "0.1.0",
+  "description": "ffos frpc 客户端应用：配置管理 frps 服务器与代理并运行 frpc",
+  "icon": "icon.svg",
+  "trust": "trusted",
+  "entry": {
+    "type": "iframe",
+    "path": "/"
+  },
+  "service": {
+    "command": [
+      "bin/server"
+    ],
+    "upstream": {
+      "kind": "unix"
+    }
+  }
+}
