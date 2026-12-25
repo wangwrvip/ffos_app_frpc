@@ -42,7 +42,7 @@
 ├─ ui/                     # 前端：index.html、styles.css、app.js、logic.js、locales/、app_test.mjs
 ├─ scripts/
 │  ├─ fetch-frpc.sh        # 下载并 SHA256 校验官方 frp v0.71.1（amd64/arm64）
-│  ├─ pack-app.sh          # 打包 .opkg，拒绝占位/缺失二进制并排除开发垃圾
+│  ├─ pack-app.sh          # 打包 .opkg（运行时白名单，拒绝占位/缺失二进制）
 │  └─ pack-arch.sh         # 按架构暂存产物后打包，不覆盖本机构建
 ├─ third_party/frp/...     # fetch-frpc 下载的 frpc/frps/LICENSE（构建输入，不入包）
 ├─ docs/                   # doc-kit 文档（需求/设计/用例/计划/测试记录/检查）
@@ -85,6 +85,8 @@ make pack-linux-arm64      # 生成 dist/com.ffos.frpc-linux-arm64.opkg
 - 本机有 qemu-user 时可先验证 arm64 产物（`qemu-aarch64-static build/linux-arm64/frpc --version`，
   以及以临时 `FFOS_APP_PORT`/`FFOS_APP_CONFIG_DIR`/`FFOS_APP_DATA_DIR` 启动 arm64 `server` 后 curl `/api/healthz`）。
 - 工具链路径只通过命令行/环境变量传入，不写入构建文件；目标产物位于隔离的 `build/linux-<arch>/`，不覆盖 `bin/`。
+- 打包只含运行时白名单：`manifest.json`、`icon.svg`、`ui/`、`bin/server`、扩展运行时文件 `bin/frpc`，以及存在时的 `app-key.json`；
+  `server/` 源码、`scripts/`、`Makefile`、`go.mod`/`go.sum`、`README.md`、`CHANGELOG.md`、`docs/`、`third_party/` 与 `ui/app_test.mjs` 等测试脚本均不进入 `.opkg`。
 
 ### 测试说明
 

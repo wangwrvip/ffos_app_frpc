@@ -45,7 +45,7 @@ frpc 客户端的安装后配置、运行管理与排障。
     明暗主题与响应式布局；
   - 构建与打包：`MANIFEST` 标识更新为 `com.ffos.frpc`/`frpc`，`Makefile` 支持本机与
     linux amd64/arm64 构建/打包，`scripts/fetch-frpc.sh` 下载并校验官方 frpc v0.71.1，
-    `scripts/pack-app.sh` 拒绝占位/缺失二进制并生成 `.opkg`；
+    `scripts/pack-app.sh` 只打包运行时白名单（`manifest.json`、`icon.svg`、`ui/`、`bin/server`、扩展 `bin/frpc`、可选 `app-key.json`）并拒绝占位/缺失二进制；
   - 测试：Go 单元/集成测试（配置、实例、进程管理、API、日志、安全）、前端脚本测试（Node）、
     真实 frpc/frps 本地冒烟（可选，依赖二进制）、打包与 `ffos-app dev` 验证；
   - 文档：需求卡、模块详细设计、测试设计与用例、实施计划、代码审核、测试记录与 README。

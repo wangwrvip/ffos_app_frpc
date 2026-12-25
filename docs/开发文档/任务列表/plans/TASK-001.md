@@ -618,3 +618,4 @@
 - 待用户确认（按用户“需要决策等明天再处理”保留）：浏览器人工交互验收（TC-FRPC-014），以及是否执行 `doc-kit flow close --task 1` 并将 TASK-001/REQ-001 状态改为「已完成」。
 
 - 2026-12-23：用户实机使用发现代理名与 frps 已有代理重名导致端口未暴露，改名后正常；用户确认收尾，已完成 `doc_kit flow close --task 1` 并将 TASK-001/REQ-001 置为「已完成」。
+- 2026-12-25：按用户要求把打包收紧为运行时白名单（`scripts/pack-app.sh` 改为 manifest/icon/ui/bin/server/扩展 `bin/frpc`/可选 `app-key.json`；`pack-arch.sh` 暂存目录不再复制 `README.md`），已同步文档与测试记录。

@@ -25,7 +25,7 @@
 - 应用标识 `com.ffos.frpc` / 显示名 `frpc` / 版本 `0.1.0`；Go module `example.com/ffos-frpc`，依赖 `github.com/BurntSushi/toml v1.6.0`（TOML 解析/编码），`CGO_ENABLED=0`。
 - `server/`：`main.go`（环境变量加载、socket/127.0.0.1 监听、优雅退出）、`config.go`（`FrpcConfig`/`ProxyConfig`、TOML 编解码、校验、管理字段保护、`PatchLogConfig`）、`store.go`（`meta.json`/`frpc.toml`/备份、0600/0700 原子写）、`logs.go`（日志writer/截断/尾部读取）、`status.go`（日志状态分类）、`process.go`（frpc verify/启动/停止/reload、pid、管理端口选择）、`manager.go`（多实例生命周期、`ApplyResult`、保存→校验→应用→失败回滚、`INSTANCE_BUSY`）、`api.go`（`/api/healthz`、`/api/instances...` 与静态资源）、`errors.go`（错误码/`AppError`）。
 - `ui/`：原生 HTML/CSS/ES Module 单页（`index.html`、`styles.css`、`app.js`、`logic.js`、`locales/{zh-CN,en-US}.json`、`app_test.mjs`、`package.json` 仅声明 `type: module`）；相对路径访问 `api/...`、`./locales/...`；Host Bridge `v: 1`；五页签（服务器/添加代理/代理列表/配置文件/日志）与多实例管理。
-- 构建与打包：`Makefile`、`scripts/fetch-frpc.sh`（官方 SHA256 校验，镜像回退）、`scripts/pack-app.sh`（拒绝占位/缺失二进制）、`scripts/pack-arch.sh`；`third_party/frp/` 为构建输入，不入包。
+- 构建与打包：`Makefile`、`scripts/fetch-frpc.sh`（官方 SHA256 校验，镜像回退）、`scripts/pack-app.sh`（运行时白名单：manifest/icon/ui/bin/server/bin/frpc/可选 app-key，拒绝占位/缺失二进制）、`scripts/pack-arch.sh`；`third_party/frp/` 为构建输入，不入包。
 - 文档入口：`docs/开发文档/index.md`（需求 `需求分析/REQ-001-ffos-frpc-app.md`、设计 `详细设计/frpc/README.md`、计划 `任务列表/plans/TASK-001.md`）。
 
 ## 最容易违反的硬约束

@@ -17,7 +17,7 @@
   `manifest.json`、`icon.svg`、`ui/`。
 
 相邻模块：ffos 统一网关与桌面 Host Bridge（外部，按 `schemaVersion: 1` 契约对接）、
-`scripts/pack-app.sh` 与 `Makefile`（构建打包）。
+`scripts/pack-app.sh` 与 `Makefile`（构建打包；运行时白名单为 `manifest.json`、`icon.svg`、`ui/`、`bin/server`、扩展运行时文件 `bin/frpc` 与可选 `app-key.json`）。
 
 ## 职责与边界
 
@@ -314,3 +314,4 @@ $FFOS_APP_DATA_DIR/instances/<id>/frpc.pid       # 当前 frpc 子进程 pid（�
 | --- | --- | --- |
 | 2026-12-22 | 0.1.0 | 新建 frpc 模块详细设计（TASK-001，full） |
 | 2026-12-22 | 0.1.0 | 按独立代码评审补充容错/并发/前端交互实现说明 |
+| 2026-12-25 | 0.1.0 | 打包脚本收紧为运行时白名单：只打包 manifest/icon/ui/bin/server/扩展 `bin/frpc`/可选 app-key，源码/文档/脚本不入包 |

@@ -144,7 +144,7 @@ git 提交：必须用户允许或主动退出，禁止自动提交；内容多�
   - `make fetch-frpc`：下载并 SHA256 校验官方 frp v0.71.1（amd64/arm64）到 `third_party/frp/v0.71.1/linux-<arch>/`
   - `make test`：`CGO_ENABLED=0 go test ./...`（存在真实 frpc/frps 时注入 `FRPC_TEST_BIN/FRPS_TEST_BIN` 运行集成测试），随后 `node --test ui/app_test.mjs`
   - `make build`：生成 `bin/server`（`CGO_ENABLED=0 go build -trimpath -o bin/server ./server`）并复制 `bin/frpc`
-  - `make pack`：先 `build`，再 `./scripts/pack-app.sh . dist/$(APP_ID).opkg`（`APP_ID` 为 `com.ffos.frpc`）
+  - `make pack`：先 `build`，再 `./scripts/pack-app.sh . dist/$(APP_ID).opkg`（`APP_ID` 为 `com.ffos.frpc`；只打包运行时白名单：`manifest.json`/`icon.svg`/`ui/`/`bin/server`/`bin/frpc`/可选 `app-key.json`，源码/文档/脚本不入包）
   - `make build-linux-amd64`/`build-linux-arm64`、`make pack-linux-amd64`/`pack-linux-arm64`：隔离目录 `build/linux-<arch>/` 交叉构建与打包
   - `make clean`：删除 `bin/`、`dist/`、`build/`
 - 本地调试：`ffos-app dev . --listen 127.0.0.1:18090 --user dev --role admin --no-browser`；应用校验：`ffos-app validate .`。
